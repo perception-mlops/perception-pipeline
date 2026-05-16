@@ -48,3 +48,8 @@ jobs:
       run: |
         source /opt/ros/humble/setup.bash || true
         find src -name "*.cpp" -o -name "*.hpp" | xargs ament_clang_tidy || true
+
+    - name: Python Unit Tests
+      run: |
+        pip install opencv-python-headless numpy
+        python3 -m unittest discover -s training -p "test_*.py"

@@ -1,0 +1,8 @@
+pose_estimator:
+  ros__parameters:
+    mesh_dir: "meshes/ycb/"
+    model_dir: "meshes/ycb/"
+    icp_max_iterations: 50
+    icp_transformation_epsilon: 1.0e-8
+    icp_max_correspondence_distance: 0.05
+    icp_fitness_threshold: 0.3

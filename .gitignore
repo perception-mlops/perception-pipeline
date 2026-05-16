@@ -1,0 +1,30 @@
+# ROS 2 workspaces
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Machine Learning / Data
+models/*.onnx
+models/*.pt
+models/*.pth
+data/
+datasets/
+runs/
+*.bag
+*.db3
+*.json
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary files
+*.swp
+*~

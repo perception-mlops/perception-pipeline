@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  perception:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.jetson
+    runtime: nvidia
+    privileged: true
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/video1:/dev/video1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./models:/ros2_ws/models
+    environment:
+      - DISPLAY=${DISPLAY}
+    network_mode: host

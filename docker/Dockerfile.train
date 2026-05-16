@@ -1,0 +1,10 @@
+FROM pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime
+
+RUN pip install ultralytics onnx onnxruntime-gpu opencv-python-headless \
+    numpy pandas matplotlib
+
+WORKDIR /training
+COPY training/ .
+COPY models/ models/
+
+CMD ["python", "finetune.py"]

@@ -1,0 +1,7 @@
+yolo_detector:
+  ros__parameters:
+    model_path: "models/yolo_detector.onnx"
+    confidence_threshold: 0.5
+    nms_threshold: 0.45
+    input_size: 640
+    class_names_file: "config/classes.txt"

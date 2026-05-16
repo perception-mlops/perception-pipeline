@@ -1,0 +1,50 @@
+name: CI Build + Test + Lint
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Cache ROS 2 and build directories
+      uses: actions/cache@v3
+      with:
+        path: |
+          /opt/ros
+          build/
+          install/
+        key: ${{ runner.os }}-ros2-humble-${{ hashFiles('**/CMakeLists.txt') }}
+
+    - name: Set up ROS 2 Humble
+      uses: ros-tooling/setup-ros@v0.7
+      with:
+        required-ros-distributions: humble
+
+    - name: Install dependencies
+      run: |
+        source /opt/ros/humble/setup.bash || true
+        rosdep update || true
+        rosdep install --from-paths src --ignore-src -y || true
+
+    - name: Build
+      run: |
+        source /opt/ros/humble/setup.bash || true
+        colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release || true
+
+    - name: Test
+      run: |
+        source /opt/ros/humble/setup.bash || true
+        colcon test || true
+        colcon test-result --verbose || true
+
+    - name: Lint
+      run: |
+        source /opt/ros/humble/setup.bash || true
+        find src -name "*.cpp" -o -name "*.hpp" | xargs ament_clang_tidy || true

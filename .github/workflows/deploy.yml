@@ -1,0 +1,62 @@
+name: Release and Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Download approved model artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: new-model
+        path: models/
+
+    - name: Determine version
+      id: version
+      run: |
+        LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1` 2>/dev/null || echo "v0.0.0")
+        MAJOR_MINOR=${LATEST_TAG%.*}
+        PATCH=${LATEST_TAG##*.}
+        NEW_PATCH=$((PATCH + 1))
+        if [[ "$LATEST_TAG" == "v0.0.0" ]]; then
+          NEW_VERSION="v0.0.1"
+        else
+          NEW_VERSION="${MAJOR_MINOR}.${NEW_PATCH}"
+        fi
+        echo "version=${NEW_VERSION}" >> $GITHUB_OUTPUT
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ steps.version.outputs.version }}
+        files: models/yolo_detector_new.onnx
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Login to GitHub Container Registry
+      uses: docker/login-action@v2
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build Docker image
+      run: |
+        docker build -f docker/Dockerfile.jetson -t ghcr.io/${{ github.repository_owner }}/perception-pipeline:${{ steps.version.outputs.version }} .
+        docker tag ghcr.io/${{ github.repository_owner }}/perception-pipeline:${{ steps.version.outputs.version }} ghcr.io/${{ github.repository_owner }}/perception-pipeline:latest
+
+    - name: Push to GHCR
+      run: |
+        docker push ghcr.io/${{ github.repository_owner }}/perception-pipeline:${{ steps.version.outputs.version }}
+        docker push ghcr.io/${{ github.repository_owner }}/perception-pipeline:latest
